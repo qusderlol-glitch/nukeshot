@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NukeShot</title>
+<meta name="description" content="Расписание уроков, инструменты и игры в стиле Liquid Glass. Для Android.">
+<meta name="theme-color" content="#0b0716">
+<link rel="icon" href="img/icon.png">
+<style>
+  :root {
+    --bg: #07060f;
+    --text: #fff;
+    --text2: rgba(255,255,255,.66);
+    --glass: rgba(255,255,255,.08);
+    --stroke: rgba(255,255,255,.18);
+    --accent: #ff5a2e;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.5 -apple-system, "SF Pro Text", Inter, "Segoe UI", Roboto, sans-serif;
+    overflow-x: hidden;
+  }
+  /* moving colour blobs, same idea as the app background */
+  .bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+  .bg i {
+    position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%;
+    filter: blur(80px); opacity: .75; animation: float 22s ease-in-out infinite alternate;
+  }
+  .bg i:nth-child(1) { background: #5c38f2; left: -20vmax; top: -25vmax; }
+  .bg i:nth-child(2) { background: #e6388c; right: -25vmax; top: 10vmax; animation-duration: 28s; }
+  .bg i:nth-child(3) { background: #1a7af2; left: -10vmax; bottom: -35vmax; animation-duration: 25s; }
+  .bg i:nth-child(4) { background: #fa7330; right: -15vmax; bottom: -30vmax; opacity: .5; animation-duration: 31s; }
+  .bg::after {
+    content: ""; position: absolute; inset: 0;
+    background: repeating-linear-gradient(170deg, transparent 0 46px, rgba(255,255,255,.035) 46px 48px);
+  }
+  @keyframes float { to { transform: translate(8vmax, 6vmax) scale(1.12); } }
+  @media (prefers-reduced-motion: reduce) { .bg i { animation: none; } }
+
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+  .glass {
+    background: var(--glass);
+    border: 1px solid var(--stroke);
+    border-radius: 28px;
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 20px 50px rgba(0,0,0,.35);
+  }
+
+  header { display: flex; align-items: center; gap: 12px; padding: 20px 0; }
+  header img { width: 40px; height: 40px; border-radius: 11px; }
+  header b { font-size: 20px; letter-spacing: -.3px; }
+
+  .hero { display: grid; gap: 40px; align-items: center; padding: 30px 0 60px; grid-template-columns: 1.1fr .9fr; }
+  h1 { font-size: clamp(40px, 7vw, 68px); line-height: 1.02; letter-spacing: -2px; }
+  .lead { color: var(--text2); font-size: 19px; margin: 18px 0 28px; max-width: 30ch; }
+  .dl {
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 18px 30px; border-radius: 999px;
+    background: linear-gradient(135deg, #ff3b30, #ff9500);
+    color: #fff; text-decoration: none; font-weight: 700; font-size: 18px;
+    box-shadow: 0 14px 40px rgba(255,80,40,.45), inset 0 1px 0 rgba(255,255,255,.4);
+    transition: transform .2s;
+  }
+  .dl:hover { transform: translateY(-2px) scale(1.02); }
+  .dl:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .meta { color: var(--text2); font-size: 14px; margin-top: 12px; }
+  .phone {
+    justify-self: center; width: min(320px, 80vw); aspect-ratio: 430 / 932;
+    border-radius: 44px; padding: 10px; transform: rotate(-3deg);
+  }
+  .phone img { width: 100%; height: 100%; object-fit: cover; border-radius: 36px; display: block; }
+
+  h2 { font-size: clamp(28px, 4vw, 40px); letter-spacing: -1px; margin-bottom: 18px; }
+  section { padding: 40px 0; }
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+  .features div { padding: 22px; }
+  .features b { display: block; font-size: 18px; margin-bottom: 4px; }
+  .features p { color: var(--text2); font-size: 15px; }
+
+  .shots { display: flex; gap: 16px; overflow-x: auto; padding: 4px 4px 20px; scroll-snap-type: x mandatory; }
+  .shots img {
+    flex: 0 0 auto; width: 210px; aspect-ratio: 430 / 932; object-fit: cover;
+    border-radius: 28px; border: 1px solid var(--stroke); scroll-snap-align: center;
+  }
+
+  .steps { counter-reset: s; display: grid; gap: 12px; padding: 0; list-style: none; }
+  .steps li { padding: 18px 20px 18px 64px; position: relative; }
+  .steps li::before {
+    counter-increment: s; content: counter(s);
+    position: absolute; left: 18px; top: 16px; width: 30px; height: 30px; border-radius: 50%;
+    display: grid; place-items: center; font-weight: 700; background: rgba(255,255,255,.16);
+  }
+  .steps small { color: var(--text2); display: block; }
+  .qr { display: flex; gap: 22px; align-items: center; padding: 22px; margin-top: 18px; }
+  .qr #qr { background: #fff; padding: 10px; border-radius: 16px; flex: 0 0 auto; }
+  .qr p { color: var(--text2); }
+  footer { color: var(--text2); font-size: 13px; padding: 40px 0 60px; text-align: center; }
+
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: 1fr; text-align: center; padding-top: 10px; }
+    .lead { margin-left: auto; margin-right: auto; }
+    .phone { transform: none; }
+    .qr { flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+<div class="wrap">
+  <header><img src="img/icon.png" alt=""><b>NukeShot</b></header>
+
+  <div class="hero">
+    <div>
+      <h1>Школа, инструменты и игры в&nbsp;стекле</h1>
+      <p class="lead">Расписание с EduPage, виджет на рабочий стол, калькулятор, 2048 и запуск ядерки для друзей.</p>
+      <a class="dl" id="dl" href="https://github.com/qusderlol-glitch/nukeshot/releases/latest/download/NukeShot.apk" download>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13M6 11l6 6 6-6M5 21h14"/></svg>
+        Скачать для Android
+      </a>
+      <p class="meta">APK · около 28 МБ · Android 7.1 и новее · бесплатно</p>
+    </div>
+    <div class="phone glass"><img src="img/home.png" alt="Главный экран приложения"></div>
+  </div>
+
+  <section>
+    <h2>Что внутри</h2>
+    <div class="features">
+      <div class="glass"><b>Расписание</b><p>Класс, учитель или кабинет. Замены и отменённые уроки, свои группы, работает без интернета.</p></div>
+      <div class="glass"><b>Виджет</b><p>Какой сейчас урок и в каком кабинете, прямо на рабочем столе.</p></div>
+      <div class="glass"><b>Где учитель</b><p>Сразу видно, в каком кабинете учитель сейчас или когда он свободен.</p></div>
+      <div class="glass"><b>Инструменты</b><p>Калькулятор, таймер, конвертер, уровень, линейка, пароли, проценты, заметки.</p></div>
+      <div class="glass"><b>Игры</b><p>2048, крестики-нолики, тест реакции и память.</p></div>
+      <div class="glass"><b>NukeShot</b><p>Впиши цель, сдвинь слайдер и смотри, как она исчезает. Только для смеха.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Скриншоты</h2>
+    <div class="shots">
+      <img src="img/home.png" alt="Главная" loading="lazy">
+      <img src="img/nuke.png" alt="NukeShot" loading="lazy">
+      <img src="img/tools.png" alt="Инструменты" loading="lazy">
+      <img src="img/calc.png" alt="Калькулятор" loading="lazy">
+      <img src="img/game.png" alt="2048" loading="lazy">
+      <img src="img/messages.png" alt="Быстрые сообщения" loading="lazy">
+      <img src="img/settings.png" alt="Настройки" loading="lazy">
+    </div>
+  </section>
+
+  <section>
+    <h2>Как установить</h2>
+    <ol class="steps">
+      <li class="glass">Нажми «Скачать для Android»<small>Открой эту страницу на телефоне.</small></li>
+      <li class="glass">Открой скачанный файл NukeShot.apk<small>Из шторки уведомлений или из «Загрузок».</small></li>
+      <li class="glass">Разреши установку из этого источника<small>Android спросит один раз: «Настройки» → включить → назад.</small></li>
+      <li class="glass">Нажми «Установить»<small>Если Play Защита предупредит, нажми «Подробнее» → «Всё равно установить». Приложения нет в Google Play, поэтому она его не знает.</small></li>
+    </ol>
+    <div class="qr glass">
+      <div id="qr" aria-label="QR-код на эту страницу"></div>
+      <p>Открыл на компьютере? Наведи камеру телефона на код, и страница откроется там.</p>
+    </div>
+  </section>
+
+  <footer>NukeShot · сделано для своих · не связано с EduPage</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+  try { new QRCode(document.getElementById("qr"), { text: location.href.split("#")[0], width: 132, height: 132 }); }
+  catch (e) { document.querySelector(".qr").style.display = "none"; }
+</script>
+</body>
+</html>
