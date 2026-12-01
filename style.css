@@ -92,6 +92,9 @@ summary::-webkit-details-marker { display: none; }
 summary::after { content: "+"; color: var(--text2); transition: transform .3s; font-size: 22px; line-height: 1; }
 details[open] summary::after { transform: rotate(45deg); }
 details p { color: var(--text2); margin-top: 10px; }
+details ol { color: var(--text2); margin: 10px 0 0 20px; padding: 0; }
+details li { margin-bottom: 8px; }
+details a { color: #ffb36b; }
 
 footer { color: var(--text2); font-size: 14px; padding: 30px 16px 60px; border-top: 1px solid rgba(255,255,255,.1); }
 footer p { margin-bottom: 8px; }
